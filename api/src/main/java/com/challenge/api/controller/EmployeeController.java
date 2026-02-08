@@ -1,12 +1,12 @@
 package com.challenge.api.controller;
 
+import com.challenge.api.EmployeeNotFoundException;
 import com.challenge.api.model.Employee;
+import com.challenge.api.model.EmployeeModel;
+import com.challenge.api.service.EmployeeService;
 import java.util.List;
 import java.util.UUID;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * Fill in the missing aspects of this Spring Web REST Controller. Don't forget to add a Service layer.
@@ -15,29 +15,42 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/v1/employee")
 public class EmployeeController {
 
+    private final EmployeeService employeesService;
+
+    EmployeeController(EmployeeService employeesService) {
+        this.employeesService = employeesService;
+    }
+
     /**
-     * @implNote Need not be concerned with an actual persistence layer. Generate mock Employee models as necessary.
+     * Endpoint for returning all the stored employees
      * @return One or more Employees.
      */
+    @GetMapping("/all")
     public List<Employee> getAllEmployees() {
-        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED);
+        return employeesService.getAllEmployees();
     }
 
     /**
-     * @implNote Need not be concerned with an actual persistence layer. Generate mock Employee model as necessary.
+     * Endpoint for getting employee with UUID
      * @param uuid Employee UUID
-     * @return Requested Employee if exists
+     * @return Requested Employee if exists else 404 error
      */
-    public Employee getEmployeeByUuid(UUID uuid) {
-        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED);
+    @GetMapping("/{uuid}")
+    public Employee getEmployeeByUuid(@PathVariable UUID uuid) {
+        Employee employee = employeesService.getEmployee(uuid);
+        if (employee == null) {
+            throw new EmployeeNotFoundException(uuid);
+        }
+        return employee;
     }
 
     /**
-     * @implNote Need not be concerned with an actual persistence layer.
-     * @param requestBody hint!
-     * @return Newly created Employee
+     * Endpoint for creating a new employee
+     * @param requestBody employee to be created
+     * @return Newly created Employee else 400 error
      */
-    public Employee createEmployee(Object requestBody) {
-        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED);
+    @PostMapping()
+    public Employee createEmployee(@RequestBody EmployeeModel requestBody) {
+        return employeesService.createEmployee(requestBody);
     }
 }

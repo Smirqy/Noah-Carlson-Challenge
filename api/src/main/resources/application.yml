@@ -1,1 +1,3 @@
 spring.application.name: entry-level-java-challenge
+api:
+  key: reliaquest-challenge-api-key
